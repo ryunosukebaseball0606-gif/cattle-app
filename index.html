@@ -951,11 +951,12 @@ function fieldsFor(k, a){
   return TYPES[k].f.filter(f => !f.onlyBreed || (a && f.onlyBreed === a.breed));
 }
 function reproTypesFor(tag){
-  if(!hasRepro(tag)) return ['estrus','ai'];
+  // 分娩は、妊娠中かどうかに関係なく記録できるようにする（子牛の情報も入力）
+  if(!hasRepro(tag)) return ['estrus','ai','calving'];
   const r = repro(tag);
   if(r.pregnant) return ['calving'];
-  if(r.state === '授精済') return ['estrus','ai','preg'];
-  return ['estrus','ai'];
+  if(r.state === '授精済') return ['estrus','ai','preg','calving'];
+  return ['estrus','ai','calving'];
 }
 function placeForm(k){
   const btn = document.querySelector(`#typeGrid [data-arg="${k}"]`);
