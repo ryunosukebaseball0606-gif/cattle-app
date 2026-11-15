@@ -764,20 +764,21 @@ function pedigreeHTML(tag){
   };
   const walk = (node, g, path, label, root) => {
     const self = box(node, label, root);
-    if(g >= 4 || node.kind === 'unknown') return `<div class="ptree">${self}</div>`;
+    // 父方の祖先は表示しない（父の箱まで). 母方の祖先は3世代まで（母・祖母・曽祖母）
+    const fromSire = path.startsWith('父');
+    const fromDam = path.startsWith('母');
+    if(g >= 4 || node.kind === 'unknown' || fromSire || (fromDam && g >= 3)) return `<div class="ptree">${self}</div>`;
     const [s, d] = parentsOf(node);
     const sp = path ? path + 'の父' : '父';
     const dp = path ? path + 'の母' : '母';
-    // 父の父・父の母（父方の祖先）は、ボタンを押したときだけ出す
-    const sHtml = (!sp.startsWith('父の') || showPat) ? walk(s, g+1, sp, sp, false) : '';
-    const dHtml = (!dp.startsWith('父の') || showPat) ? walk(d, g+1, dp, dp, false) : '';
+    const sHtml = walk(s, g+1, sp, sp, false);
+    const dHtml = walk(d, g+1, dp, dp, false);
     return `<div class="ptree">${self}<div class="pkids">` +
       (sHtml ? `<div class="pkid">${sHtml}</div>` : '') +
       (dHtml ? `<div class="pkid">${dHtml}</div>` : '') +
       `</div></div>`;
   };
   return `<div class="pedwrap">${walk({kind:'cow', id:tag}, 0, '', '本人', true)}</div>` +
-    `<div class="row" style="gap:8px;margin:6px 0"><button class="btn sub btnsmall" data-act="togglePat">${showPat ? '父方の祖先を隠す' : '父方の祖先を見る（父の父・父の母）'}</button></div>` +
     `<div class="muted" style="font-size:12px">横にスクロールできます。母の箱をタップすると、その牛の血統図に移ります。</div>`;
 }
 // 産んだ牛を樹形図で（母→子→孫）。3世代まで
@@ -1509,7 +1510,6 @@ const ACT = {
   breedTab: b => { breedF = b; show('list'); },
   setRole: r => setRole(r),
   hygAsk: k => { hygAsk = k; openTag(cur); },
-  togglePat: () => { showPat = !showPat; openTag(cur); },
   treatCont: () => { treatCont = true; openTag(cur); },
   treatContCancel: () => { treatCont = false; openTag(cur); },
   treatContDo: d => {
