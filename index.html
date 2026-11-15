@@ -632,7 +632,7 @@ function alerts(){
     }
     if(a.sex === '雌' && !hasRepro(tag) && a.birth && BREED_MIN[a.breed]){
       const age = ageM(a.birth);
-      if(age !== null && age >= (S.reproM[a.breed] ?? 13) && !readyInfo(tag).ok)
+      if(age !== null && age >= (S.reproM[a.breed] ?? 13) && !readyInfo(tag).ok && !(a.quiet||[]).includes('ready'))
         push(0, `種付け判定：未達（${readyInfo(tag).txt}）`, 'warn');
       if(age !== null && a.breed === '和牛' && age >= 14)
         push(0, '14ヶ月齢・発情未確認：獣医師に相談', 'bad');
@@ -667,7 +667,7 @@ function alerts(){
       const left = dn(spd.data.sale_date) - T;
       if(left <= 1) push(left, left < 0 ? `セリ日超過${-left}日：出荷結果を入力` : left === 0 ? '今日はセリ日：出荷結果を入力' : '明日はセリ日：出荷結果を入力', left < 0 ? 'bad' : left === 0 ? 'warn' : 'info');
     }
-    if(a.birth && a.breed === '和牛' && !hasRepro(tag) && !isDecided(tag)){
+    if(a.birth && a.breed === '和牛' && !hasRepro(tag) && !isDecided(tag) && !(a.quiet||[]).includes('decide')){
       const sm = S.shipM[a.breed] ?? 10;
       const left = dn(addMonths(a.birth, sm)) - T;
       if(left <= S.warnDays) push(left, left <= 0 ? `${sm}ヶ月齢：出荷か自家保留かを必ず決めてください` : `出荷・保留の判定まで${left}日`, left <= 0 ? 'bad' : 'info');
