@@ -866,6 +866,7 @@ function openTag(tag){
     <div class="muted">${esc(breedLabel(a))} ／ ${esc(ageText(a.birth))}${a.birth ? '（'+esc(a.birth)+'）' : ''}</div>
     <div class="muted">${mother}</div>
     ${a.breed === '和牛' ? bloodlineHTML(tag) : ''}
+    ${a.memo ? `<div class="card" style="white-space:pre-wrap;font-size:15px"><b>メモ</b>\n${esc(a.memo)}</div>` : ''}
     ${extra}
     <div style="margin-top:8px"><button class="btn sub btnsmall" data-act="editAnimal" data-arg="${esc(tag)}">編集</button></div>`;
   $('panel').classList.remove('hidden');
@@ -1059,6 +1060,7 @@ function renderReg(tag){
     <div class="row ${a.breed === 'その他' ? '' : 'hidden'}" id="otherBox"><span class="lbl">品種名</span><input id="rBreedOther" value="${esc(a.breedOther||'')}" placeholder="品種名を入力（例：ジャージー）"></div>
     <div class="row"><span class="lbl">生年月日</span><input type="date" id="rBirth" max="${todayS()}" value="${esc(a.birth||'')}"></div>
     <div class="row"><span class="lbl">母</span>${selHTML('rMother', [['','（未選択）'], ...mothers.map(x => [x,x])], a.mother||'')}</div>
+    <div class="row"><span class="lbl">メモ</span><textarea id="rMemo" rows="3" placeholder="気づいたこと・メモ（任意）" style="flex:1;font-size:16px">${esc(a.memo||'')}</textarea></div>
     <div id="pedBox" class="${a.breed === '和牛' ? '' : 'hidden'}">
       <div class="muted" style="margin:6px 0">血統（和牛のみ・オスの3代）。登録牛から生まれた子牛は自動で入るので、ここは外から入れた牛だけ入力します。</div>
       <div class="row"><span class="lbl">父（精液）</span>${selHTML('rPf', sireOpts, ped.f||'')}</div>
@@ -1079,7 +1081,7 @@ function saveAnimal(){
   const prev = db.animals[tag] || {createdAt: new Date().toISOString()};
   const isW = $('rBreed').value === '和牛';
   const isO = $('rBreed').value === 'その他';
-  db.animals[tag] = {...prev, sex, breed: $('rBreed').value, breedOther: isO ? ($('rBreedOther').value || '').trim() : '', name: isW ? ($('rName').value || '').trim() : '', birth, mother: $('rMother').value, ped: isW ? {f: $('rPf').value, ff: $('rPff').value, fff: $('rPfff').value} : {}};
+  db.animals[tag] = {...prev, sex, breed: $('rBreed').value, breedOther: isO ? ($('rBreedOther').value || '').trim() : '', name: isW ? ($('rName').value || '').trim() : '', birth, mother: $('rMother').value, memo: ($('rMemo').value || '').trim(), ped: isW ? {f: $('rPf').value, ff: $('rPff').value, fff: $('rPfff').value} : {}};
   save(); editing = null;
   show('input'); openTag(tag);
   toast('保存しました');
