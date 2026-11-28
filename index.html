@@ -965,7 +965,8 @@ function placeForm(k){
 }
 function allowedType(tag, k){
   const a = db.animals[tag]; if(!a) return false;
-  if(!roleAllows(k)) return false;
+  // 出荷は、役割や月齢・フェーズに関係なく、どの牛にも記録できるようにする
+  if(!roleAllows(k) && k !== 'ship') return false;
   if(REPRO_TYPES.includes(k)){
     if(a.sex !== '雌') return false;
     if(a.birth && (ageM(a.birth) ?? 0) < (db.settings.reproM[a.breed] ?? 12)) return false;
