@@ -1357,8 +1357,9 @@ function setSyncStatus(t){ syncMsg = t; const el = $('syncStatus'); if(el) el.te
 function nowStr(){ return new Date().toLocaleTimeString('ja-JP', {hour:'2-digit', minute:'2-digit'}); }
 function stateOnly(){ return {animals: db.animals, events: db.events, masters: db.masters, settings: db.settings, sireLine: db.sireLine, sirePed: db.sirePed}; }
 function hasData(x){ return Object.keys(x.animals).length > 0 || x.events.length > 0; }
-function mergeInto(base, add){
-  Object.entries(add.animals || {}).forEach(([t,a]) => { if(!base.animals[t]) base.animals[t] = a; });
+// preferLocal: この端末に未同期の変更がある時は、同じ番号の個体情報は端末の内容を優先する（訂正が元に戻らないように）
+function mergeInto(base, add, preferLocal){
+  Object.entries(add.animals || {}).forEach(([t,a]) => { if(preferLocal || !base.animals[t]) base.animals[t] = a; });
   const ids = new Set(base.events.map(e => e.id));
   (add.events || []).forEach(e => { if(!ids.has(e.id)) base.events.push(e); });
   Object.entries(add.masters || {}).forEach(([m,l]) => { base.masters[m] = [...new Set([...(base.masters[m] || []), ...l])]; });
@@ -1448,7 +1449,7 @@ async function pullSync(){
     const remote = j.updatedAt || 0, local = db.updatedAt || 0, rdata = j.data || {};
     const needMerge = !!lsGet('cattle-dirty') || (!lsGet('cattle-synced') && hasData(db));
     if(remote && needMerge){
-      db = mergeInto(build(rdata), db); db.updatedAt = Date.now(); persistLocal();
+      db = mergeInto(build(rdata), db, !!lsGet('cattle-dirty')); db.updatedAt = Date.now(); persistLocal();
       await pushSync();
     } else if(!remote){
       if(hasData(db)){ db.updatedAt = Date.now(); persistLocal(); await pushSync(); }
