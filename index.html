@@ -634,8 +634,6 @@ function alerts(){
       const age = ageM(a.birth);
       if(age !== null && age >= (S.reproM[a.breed] ?? 13) && !readyInfo(tag).ok && !(a.quiet||[]).includes('ready'))
         push(0, `種付け判定：未達（${readyInfo(tag).txt}）`, 'warn');
-      if(age !== null && a.breed === '和牛' && age >= 14)
-        push(0, '14ヶ月齢・発情未確認：獣医師に相談', 'bad');
     }
     if(a.sex === '雌' && hasRepro(tag)){
       const r = repro(tag);
